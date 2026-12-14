@@ -6,9 +6,13 @@ A Technical Overview"](https://perso.telecom-paristech.fr/maitre/cours/projet_su
 
 ## Problem:
 
-I have a phone with decent cameras, but when capturing 1/64 toy cars I get bad results:
+IPhone 16 Pro cameras are decent, but when capturing 1/64 toy cars I get bad results:
 
 ![alt text](docs/hero.png)
+
+> Note: To take these photos I used "No Fusion" app – that allowed me to turn off Apple computational photography pipeline and capture "Raw" sensor data
+
+I want to explore how these images could be made better
 
 # Multi shot super resolution
 
@@ -39,34 +43,51 @@ Survey argues:
 
 For better understanding I built a simple 1D example in `1D.ipynb`. In this notebook we would take a vector [0,0,1,1,0,0] and explore how it could be approximated from different shifted low resolution versions of it with different Noise and Blur levels.
 
-Additionally, reconstruction of motion matrix is explored there
+We explore:
+- How we can exactly restore HR signal from multiple LR ones in noiseless environment
+- Why adding noise makes it impossible to recover original HR image
+- How to naively approximate $M$ 
 
-### 2D – [2D.ipynb](2D.ipynb) [Work in progress]
+### 2D – [2D.ipynb](2D.ipynb)
 
-This is 2D version of the same concept. In this notebook we would explore naive and more sophisticated methods described in article.
+This is 2D version of the same concept. In this notebook we create and measure a working pipeline for upscaling 2D images
 
-### mssr.py and cli.py [Work in progress]
+We start with synthetic example – an 50px by 50px image of GitHub octopus:
 
-Main modules that are used by product.
+![octopuss](/inputs/github-octopuss/github-octopuss.png)
 
-## CLI usage
-
-0. `pip install -r requirements.txt`
-1. Prepare a set of 5-10 images that differ slightly. Natural hand tremor is your friend here. Keep other settings (ISO, aperture, etc.) uniform.
-2. Run `cli.py --input inputs/ --output output.png`
-
-> Note: this needs time to work depending on the number of images and their resolution.
-
+We explore:
+- Why naive 1D approach does not work in 2D
+- How regularization is used in paper to help in image restoration
+- How reconstruction quality changes with the number of LR images
+- How MSSR compares with bicubic and Lanczos interpolation in this synthetic setup
 
 ## Results
+
+### Synthetic image test:
+
+![alt text](docs/synthetic-test.png)
+
+Latest notebook comparison:
+
+| Method | LR images | MSE | MAE | PSNR |
+|---|---:|---:|---:|---:|
+| Bicubic | 1 | 3.056e-02 | 1.225e-01 | 15.15 dB |
+| Lanczos | 1 | 2.963e-02 | 1.214e-01 | 15.28 dB |
+| MSSR smoothness | 4 | 2.073e-02 | 9.737e-02 | 16.83 dB |
+| MSSR smoothness | 25 | 1.667e-02 | 8.788e-02 | 17.78 dB |
+
+### Real world image results:
 
 ![alt text](docs/results.png)
 
 # AI Usage
 
-As this is educational project, I wrote all code it by hand. However AI was used to help with some infra code and docs:
-
-- AI was used to build a WASM container with code
-- AI was used to turn math on paper :-) to LaTex
+As this is educational project, I wrote all code it by hand. AI was used to help with some infra code and docs.
 
 Outside of project code I used AI for helping me find related papers and helping me understand some concepts.
+
+# Acknowledgements
+
+- Park et al 2003
+- https://github.com/piskelapp/piskel

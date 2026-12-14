@@ -225,4 +225,6 @@ README.bak.md
 
 # Temporary:
 results/*
-2D.ipynb
+2D.ipynb.bak
+
+.DS_Store
